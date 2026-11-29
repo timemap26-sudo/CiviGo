@@ -1,0 +1,14 @@
+{
+  "name": "CiviGo 美國公民考試練習",
+  "short_name": "CiviGo",
+  "description": "2025 美國公民入籍考試 128 題練習，會念題目。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1d3557",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

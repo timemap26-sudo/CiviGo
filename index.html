@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CiviGo 公民考試</title>
+  <meta name="description" content="2025 美國公民入籍考試 128 題練習，會用英文念題目，附中文翻譯、模擬面試與錯題複習。">
+  <meta name="theme-color" content="#1d3557">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CiviGo">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="返回" hidden>‹</button>
+    <h1 id="title">CiviGo <span class="sub">公民考試</span></h1>
+    <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙︎</button>
+  </header>
+
+  <main id="app">
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <div class="hero card">
+        <div class="ring" id="ring"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="bar" id="ringBar" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span id="ringText">0%</span></div>
+        <div>
+          <div class="hero-title">2025 新版公民考試</div>
+          <div class="muted">共 128 題・面試問 20 題・答對 12 題即通過</div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div>
+
+      <div class="modes">
+        <button class="mode card" data-mode="study"><span class="emoji">📖</span><b>逐題練習</b><small>念題目、看答案、自我評分</small></button>
+        <button class="mode card" data-mode="test"><span class="emoji">🎤</span><b>模擬面試</b><small>隨機 20 題，像真的面試一樣</small></button>
+        <button class="mode card" data-mode="listen"><span class="emoji">🎧</span><b>聽力播放</b><small>自動念題目和答案，通勤適用</small></button>
+        <button class="mode card" data-mode="review"><span class="emoji">🔁</span><b>錯題複習</b><small id="reviewCount">練習答錯、還沒答對的題目</small></button>
+      </div>
+
+      <div class="card">
+        <div class="row between"><h2>選擇範圍</h2><label class="chk"><input type="checkbox" id="shuffleChk"> 隨機順序</label></div>
+        <div class="chips" id="sectionChips"></div>
+      </div>
+
+      <div class="card">
+        <h2>題目列表</h2>
+        <input type="search" id="search" placeholder="搜尋題目（英文或中文）…" autocomplete="off">
+        <ol class="qlist" id="qlist"></ol>
+      </div>
+
+      <p class="foot muted">題目依 USCIS 2025 版公民考試（M-1778, 09/25），適用 2025/10/20 之後送件的 N-400。
+        總統、副總統、議長、首席大法官等答案會隨選舉變動，請以 <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener">uscis.gov/citizenship/testupdates</a> 為準。</p>
+    </section>
+
+    <!-- STUDY / REVIEW / TEST CARD -->
+    <section class="view" id="view-card" hidden>
+      <div class="progress"><div class="progress-bar" id="pbar"></div></div>
+      <div class="row between muted small"><span id="posText"></span><span id="scoreText"></span></div>
+
+      <article class="card qcard">
+        <div class="row between">
+          <span class="badge" id="qNum"></span>
+          <span class="row gap">
+            <span class="badge warn" id="liveBadge" hidden>答案會變動</span>
+            <button class="icon-btn star" id="starBtn" aria-label="收藏">☆</button>
+          </span>
+        </div>
+        <p class="q-en" id="qEn"></p>
+        <p class="q-zh" id="qZh"></p>
+        <div class="row gap wrap">
+          <button class="btn" id="speakBtn">🔊 念題目</button>
+          <button class="btn" id="slowBtn">🐢 慢速</button>
+          <button class="btn" id="micBtn" hidden>🎙️ 用說的回答</button>
+        </div>
+        <p class="heard" id="heard" hidden></p>
+
+        <div class="answer" id="answerBox" hidden>
+          <div class="row between"><h3>可接受的答案</h3><button class="icon-btn" id="speakAnsBtn" aria-label="念答案">🔊</button></div>
+          <p class="need" id="needText" hidden></p>
+          <ul id="ansList"></ul>
+          <div class="local" id="localBox" hidden>
+            <label for="localInput">填入你的答案（會存在這台裝置上，並念給你聽）</label>
+            <input id="localInput" type="text" placeholder="例如：Gavin Newsom">
+          </div>
+          <p class="live-note" id="liveNote" hidden>此答案會隨選舉或任命改變（資料更新於 2026 年 11 月），面試前請到 <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener">uscis.gov/citizenship/testupdates</a> 確認。</p>
+        </div>
+      </article>
+
+      <div class="actions" id="actionsReveal">
+        <button class="btn primary big" id="revealBtn">顯示答案</button>
+      </div>
+      <div class="actions two" id="actionsGrade" hidden>
+        <button class="btn bad big" id="wrongBtn">✗ 還不會</button>
+        <button class="btn good big" id="rightBtn">✓ 答對了</button>
+      </div>
+      <div class="row between nav" id="navRow">
+        <button class="btn ghost" id="prevBtn">‹ 上一題</button>
+        <button class="btn ghost" id="nextBtn">下一題 ›</button>
+      </div>
+    </section>
+
+    <!-- LISTEN -->
+    <section class="view" id="view-listen" hidden>
+      <div class="progress"><div class="progress-bar" id="lbar"></div></div>
+      <div class="muted small" id="lpos"></div>
+      <article class="card qcard">
+        <span class="badge" id="lNum"></span>
+        <p class="q-en" id="lQ"></p>
+        <p class="q-zh" id="lZh"></p>
+        <div class="answer" id="lA"></div>
+      </article>
+      <div class="row center gap">
+        <button class="btn ghost" id="lPrev">⏮</button>
+        <button class="btn primary big round" id="lPlay">⏸</button>
+        <button class="btn ghost" id="lNext">⏭</button>
+      </div>
+      <p class="muted small center">念題目 → 停頓讓你作答 → 念答案 → 下一題</p>
+    </section>
+
+    <!-- RESULT -->
+    <section class="view" id="view-result" hidden>
+      <div class="card center">
+        <div class="result-emoji" id="resEmoji"></div>
+        <h2 id="resTitle"></h2>
+        <p id="resText" class="muted"></p>
+      </div>
+      <div class="card" id="resMissedCard">
+        <h2>答錯的題目</h2>
+        <ol class="qlist" id="resMissed"></ol>
+      </div>
+      <div class="actions two">
+        <button class="btn" id="resHome">回首頁</button>
+        <button class="btn primary" id="resAgain">再考一次</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS -->
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>設定</h2>
+      <label>英文語音
+        <select id="voiceSel"></select>
+      </label>
+      <label>語速 <span id="rateVal"></span>
+        <input type="range" id="rateRange" min="0.5" max="1.3" step="0.05">
+      </label>
+      <label class="chk"><input type="checkbox" id="autoReadChk"> 出題時自動念題目</label>
+      <label class="chk"><input type="checkbox" id="autoAnsChk"> 顯示答案時自動念答案</label>
+      <label class="chk"><input type="checkbox" id="showZhChk"> 顯示中文翻譯</label>
+      <label class="chk"><input type="checkbox" id="readZhChk"> 念完英文後也念中文</label>
+      <label>聽力模式作答停頓（秒） <span id="pauseVal"></span>
+        <input type="range" id="pauseRange" min="1" max="10" step="1">
+      </label>
+      <div class="row between gap">
+        <button type="button" class="btn ghost" id="testVoiceBtn">🔊 試聽</button>
+        <button type="button" class="btn bad ghost" id="resetBtn">清除練習紀錄</button>
+      </div>
+      <p class="muted small" id="voiceWarn" hidden>這個瀏覽器不支援語音朗讀。請改用 Chrome、Safari 或 Edge。</p>
+      <menu><button class="btn primary" value="close">完成</button></menu>
+    </form>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
